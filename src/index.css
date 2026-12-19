@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+:root {
+  --bg-ivory: #FCFAFD;
+  --plum-deep: #4A315A;
+  --plum-soft: #F3EDF7;
+  --gold-accent: #C5A059;
+  --ink-dark: #231F26;
+}
+
+body {
+  background-color: var(--bg-ivory);
+  color: var(--ink-dark);
+  font-family: 'Inter', system-ui, sans-serif;
+  margin: 0;
+}
+
+.font-serif-brand {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
