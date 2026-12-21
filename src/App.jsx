@@ -24,10 +24,7 @@ import {
 } from 'lucide-react'
 
 const ADMIN_EMAILS = ['luislacsgamer@gmail.com', 'jazmincs.castro@gmail.com'] 
-const esAdmin = Boolean(
-  usuario?.email &&
-    ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(usuario.email.toLowerCase())
-)
+
 
 const CATEGORIAS = [
   { id: 'TODAS', label: 'Todo' },
@@ -69,7 +66,11 @@ export default function App() {
   const [pedidoConfirmado, setPedidoConfirmado] = useState(null)
   const [copiado, setCopiado] = useState(false)
 
-  const esAdmin = usuario && ADMIN_EMAILS.includes(usuario.email)
+  const esAdmin = Boolean(
+  usuario?.email &&
+    ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(usuario.email.toLowerCase())
+)
+
 
   // 1. Escuchar sesión de Google Auth y sincronizar perfil en clientes_web
   useEffect(() => {
