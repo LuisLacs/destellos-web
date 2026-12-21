@@ -23,8 +23,11 @@ import {
   ArrowRight,
 } from 'lucide-react'
 
-// Agrega aquí también el correo de Jazmín para que pueda entrar al Admin
-const ADMIN_EMAILS = ['luislacsgamer@gmail.com']
+const ADMIN_EMAILS = ['luislacsgamer@gmail.com', 'jazmincs.castro@gmail.com'] 
+const esAdmin = Boolean(
+  usuario?.email &&
+    ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(usuario.email.toLowerCase())
+)
 
 const CATEGORIAS = [
   { id: 'TODAS', label: 'Todo' },
@@ -163,10 +166,22 @@ export default function App() {
   }, [])
 
   // 3. Mostrar pop-up de bienvenida (15% OFF) a los 4 segundos si no ha iniciado sesión
+  // Al detectar usuario autenticado, cerrar de inmediato y marcar en localStorage
   useEffect(() => {
-    if (usuario || seccion === 'admin') return
-    const yaCerro = sessionStorage.getItem('destellos_popup_cerrado')
-    if (yaCerro) return
+    if (!usuario) return
+    setMostrarPopupBienvenida(false)
+    localStorage.setItem('destellos_google_logueado', '1')
+  }, [usuario])
+
+  // Timer de bienvenida: solo corre si NO hay usuario y NO se ha cerrado/logueado antes
+  useEffect(() => {
+    if (usuario || seccion === 'admin') {
+      setMostrarPopupBienvenida(false)
+      return
+    }
+    const yaLogueado = localStorage.getItem('destellos_google_logueado') === '1'
+    const yaCerro = sessionStorage.getItem('destellos_popup_cerrado') === '1'
+    if (yaLogueado || yaCerro) return
 
     const timer = setTimeout(() => {
       setMostrarPopupBienvenida(true)
@@ -174,6 +189,7 @@ export default function App() {
 
     return () => clearTimeout(timer)
   }, [usuario, seccion])
+
 
   async function loginGoogle() {
     await supabase.auth.signInWithOAuth({
@@ -183,9 +199,11 @@ export default function App() {
   }
 
   async function cerrarSesion() {
-    await supabase.auth.signOut()
-    setSeccion('inicio')
-  }
+  localStorage.removeItem('destellos_google_logueado')
+  await supabase.auth.signOut()
+  setSeccion('inicio')
+}
+
 
   function cerrarPopup() {
     sessionStorage.setItem('destellos_popup_cerrado', '1')
