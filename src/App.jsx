@@ -301,64 +301,69 @@ export default function App() {
   }
 
   async function confirmarPedidoWeb() {
-    if (bolsa.length === 0) return
-    setEnviandoPedido(true)
+  if (bolsa.length === 0) return
+  setEnviandoPedido(true)
 
-    const textoDM = construirTextoDM(
-      bolsa,
-      subtotalBolsa,
-      descuentoBolsa,
-      totalFinal,
-      aplicaBienvenida
-    )
+  const textoDM = construirTextoDM(
+    bolsa,
+    subtotalBolsa,
+    descuentoBolsa,
+    totalFinal,
+    aplicaBienvenida
+  )
 
-    try {
-      const payloadPedido = {
-        cliente_id: usuario?.id || null,
-        cliente_nombre:
-          perfilCliente?.nombre ||
-          usuario?.user_metadata?.full_name ||
-          'Cliente Invitado',
-        cliente_email: usuario?.email || null,
-        items: bolsa.map((i) => ({
-          id: i.id,
-          nombre_producto: i.nombre_producto,
-          qty: i.qty,
-          precio_unitario: Number(i.precio_publico),
-          subtotal: Number(i.precio_publico) * i.qty,
-        })),
-        subtotal: subtotalBolsa,
-        descuento_aplicado: descuentoBolsa,
-        total: totalFinal,
-        uso_descuento_bienvenida: aplicaBienvenida,
-        estado: 'PENDIENTE_DM',
-      }
-
-      await supabase.from('pedidos_web').insert([payloadPedido])
-
-      if (aplicaBienvenida && usuario) {
-        await supabase
-          .from('clientes_web')
-          .update({ descuento_primera_compra_usado: true })
-          .eq('id', usuario.id)
-        setPerfilCliente((prev) =>
-          prev ? { ...prev, descuento_primera_compra_usado: true } : prev
-        )
-      }
-
-      await navigator.clipboard.writeText(textoDM)
-      setCopiado(true)
-      setPedidoConfirmado({ textoDM, total: totalFinal })
-      setBolsa([])
-    } catch (err) {
-      console.error('Error registrando pedido:', err)
-      await navigator.clipboard.writeText(textoDM)
-      setCopiado(true)
-      setTimeout(() => setCopiado(false), 2500)
-    } finally {
-      setEnviandoPedido(false)
+  try {
+    const payloadPedido = {
+      cliente_id: usuario?.id || null,
+      cliente_nombre:
+        perfilCliente?.nombre ||
+        usuario?.user_metadata?.full_name ||
+        'Cliente Invitado',
+      cliente_email: usuario?.email || null,
+      items: bolsa.map((i) => ({
+        id: i.id,
+        nombre_producto: i.nombre_producto,
+        qty: i.qty,
+        precio_unitario: Number(i.precio_publico),
+        subtotal: Number(i.precio_publico) * i.qty,
+      })),
+      subtotal: subtotalBolsa,
+      descuento_aplicado: descuentoBolsa,
+      total: totalFinal,
+      uso_descuento_bienvenida: aplicaBienvenida,
+      estado: 'PENDIENTE_DM',
     }
+
+    await supabase.from('pedidos_web').insert([payloadPedido])
+
+    if (aplicaBienvenida && usuario) {
+      await supabase
+        .from('clientes_web')
+        .update({ descuento_primera_compra_usado: true })
+        .eq('id', usuario.id)
+      setPerfilCliente((prev) =>
+        prev ? { ...prev, descuento_primera_compra_usado: true } : prev
+      )
+    }
+
+    await navigator.clipboard.writeText(textoDM)
+    setCopiado(true)
+    setPedidoConfirmado({ textoDM, total: totalFinal })
+    setBolsa([])
+
+    // Abre el chat directo de Instagram automáticamente después de copiar
+    setTimeout(() => {
+      window.location.href = 'https://ig.me/m/_destellos.mx'
+    }, 800)
+  } catch (err) {
+    console.error('Error registrando pedido:', err)
+    await navigator.clipboard.writeText(textoDM)
+    window.location.href = 'https://ig.me/m/_destellos.mx'
+  } finally {
+    setEnviandoPedido(false)
   }
+}
+
 
   const hoyISO = new Date().toISOString().slice(0, 10)
 
@@ -391,9 +396,12 @@ export default function App() {
             }}
             className="flex items-center gap-2.5 cursor-pointer"
           >
-            <span className="w-9 h-9 rounded-full border border-[#C5A059] bg-[#F3EDF7] font-serif-brand text-xl text-[#4A315A] flex items-center justify-center font-semibold shrink-0">
-              D
-            </span>
+            <img
+              src="/logo-destellos.png"
+              alt="Destellos"
+              className="w-9 h-9 rounded-full object-cover border border-[#C5A059]/50 bg-white shrink-0"
+            />
+
             <div className="text-left leading-none">
               <span className="font-serif-brand text-2xl text-[#4A315A] font-semibold tracking-wide block">
                 Destellos
@@ -405,17 +413,20 @@ export default function App() {
           </button>
 
           <div className="flex items-center gap-1.5 sm:gap-3">
-            <button
-              onClick={() => setSeccion(seccion === 'calendario' ? 'inicio' : 'calendario')}
-              className={`px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] tracking-wider border flex items-center gap-1 cursor-pointer transition-colors ${
-                seccion === 'calendario'
-                  ? 'bg-[#4A315A] text-white border-[#4A315A]'
-                  : 'border-[#C5A059]/50 text-[#4A315A] bg-[#F3EDF7]/50'
-              }`}
-            >
-              <Calendar size={12} />
-              <span className="hidden xs:inline">24 Días</span>
-            </button>
+            {MOSTRAR_CALENDARIO && (
+              <button
+                onClick={() => setSeccion(seccion === 'calendario' ? 'inicio' : 'calendario')}
+                className={`px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] tracking-wider border flex items-center gap-1 cursor-pointer transition-colors ${
+                  seccion === 'calendario'
+                    ? 'bg-[#4A315A] text-white border-[#4A315A]'
+                    : 'border-[#C5A059]/50 text-[#4A315A] bg-[#F3EDF7]/50'
+                }`}
+              >
+                <Calendar size={12} />
+                <span className="hidden xs:inline">24 Días</span>
+              </button>
+            )}
+
 
             {esAdmin && (
               <button

@@ -27,6 +27,8 @@ const CATEGORIAS = [
   'LLAVEROS',
   'PINES',
 ]
+const MOSTRAR_CALENDARIO = false
+
 
 const UBICACIONES_BANNER = [
   { id: 'HERO', label: 'Portada Principal (Hero)' },
